@@ -17,8 +17,10 @@ const papersData = [
         pdf: "https://ieeexplore.ieee.org/document/11602747",
         code: "https://github.com/zhangyiyan001/PGPL",
         // Model image fields
+        featured: true,
         hasModelImage: true,
-        modelImage: "images/models/seed-to-semantics.png",
+        modelImage: "images/models/seed-to-semantics.webp",
+        modelThumb: "images/models/thumbs/seed-to-semantics.webp",
         modelImageAlt: "Seed-to-Semantics learning pipeline",
         citations: 11,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:Zph67rFs4hoC"
@@ -38,8 +40,10 @@ const papersData = [
         pdf: "https://ieeexplore.ieee.org/document/10145469",
         code: "https://github.com/zhangyiyan001/MTNet",
         // Model image fields
+        featured: true,
         hasModelImage: true,
-        modelImage: "images/models/multimodal-transformer-architecture.png",
+        modelImage: "images/models/multimodal-transformer-architecture.webp",
+        modelThumb: "images/models/thumbs/multimodal-transformer-architecture.webp",
         modelImageAlt: "Multimodal Transformer Network Architecture",
         citations: 83,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:Y0pCki6q_DkC"
@@ -58,8 +62,10 @@ const papersData = [
         pdf: "https://www.sciencedirect.com/science/article/pii/S0957417423026271",
         code: "https://github.com/zhangyiyan001/DBS3TAN",
         // Model image fields
+        featured: true,
         hasModelImage: true,
-        modelImage: "images/models/dbs3tan-architecture.png",
+        modelImage: "images/models/dbs3tan-architecture.webp",
+        modelThumb: "images/models/thumbs/dbs3tan-architecture.webp",
         modelImageAlt: "DBS3TAN Network Architecture",
         citations: 57,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:Tyk-4Ss8FVUC"
@@ -98,8 +104,10 @@ const papersData = [
         pdf: "https://www.sciencedirect.com/science/article/pii/S0957417424020128",
         code: "https://github.com/zhangyiyan001/CMFAEN",
         // Model image fields
+        featured: true,
         hasModelImage: true,
-        modelImage: "images/models/cmfaen-architecture.png",
+        modelImage: "images/models/cmfaen-architecture.webp",
+        modelThumb: "images/models/thumbs/cmfaen-architecture.webp",
         modelImageAlt: "CMFAEN Network Architecture",
         citations: 62,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:YsMSGLbcyi4C"
@@ -118,8 +126,10 @@ const papersData = [
         pdf: "https://www.sciencedirect.com/science/article/pii/S1566253525005615",
         code: "https://github.com/zhangyiyan001/AMSFN",
         // Model image fields
+        featured: true,
         hasModelImage: true,
-        modelImage: "images/models/amsfn-architecture.png",
+        modelImage: "images/models/amsfn-architecture.webp",
+        modelThumb: "images/models/thumbs/amsfn-architecture.webp",
         modelImageAlt: "AMSFN Network Architecture",
         citations: 36,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:_FxGoFyzp5QC"
@@ -138,8 +148,10 @@ const papersData = [
         pdf: "https://www.sciencedirect.com/science/article/pii/S1566253525007213",
         code: "https://github.com/zhangyiyan001/E-Mamba",
         // Model image fields
+        featured: true,
         hasModelImage: true,
-        modelImage: "images/models/e-mamba-architecture.png",
+        modelImage: "images/models/e-mamba-architecture.webp",
+        modelThumb: "images/models/thumbs/e-mamba-architecture.webp",
         modelImageAlt: "E-Mamba Network Architecture",
         citations: 42,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:LkGwnXOMwfcC"
@@ -340,7 +352,7 @@ const papersData = [
         pdf: "https://doi.org/10.3390/mi12101271",
         code: null,
         hasModelImage: true,
-        modelImage: "images/models/3d-2d-multibranch-framework.png",
+        modelImage: "images/models/3d-2d-multibranch-framework.webp",
         modelImageAlt: "Overall architecture of the 3D-2D multibranch feature fusion network",
         citations: 5,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:UeHWp8X0CEIC"
