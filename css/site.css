@@ -927,8 +927,8 @@ h2 {
 /* Research Life Gallery */
 .gallery-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
 }
 .gallery-item {
   position: relative;
