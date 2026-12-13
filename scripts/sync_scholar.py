@@ -68,9 +68,20 @@ def http_get_text(url: str, timeout: int = 25) -> str:
             "Accept-Language": "en-US,en;q=0.9",
         },
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        charset = resp.headers.get_content_charset() or "utf-8"
-        return resp.read().decode(charset, errors="replace")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            charset = resp.headers.get_content_charset() or "utf-8"
+            return resp.read().decode(charset, errors="replace")
+    except urllib.error.HTTPError as exc:
+        detail = ""
+        try:
+            body = exc.read().decode("utf-8", errors="replace")
+            parsed = json.loads(body)
+            if isinstance(parsed, dict) and parsed.get("error"):
+                detail = f" — {parsed['error']}"
+        except Exception:
+            pass
+        raise RuntimeError(f"HTTP Error {exc.code}: {exc.reason}{detail}") from None
 
 
 def fetch_via_serpapi(author_id: str, api_key: str) -> dict:
@@ -281,7 +292,9 @@ def update_metrics_json(payload: dict) -> bool:
 
 def main() -> int:
     author_id = extract_author_id()
-    serpapi_key = os.environ.get("SERPAPI_API_KEY", "").strip()
+    serpapi_key = os.environ.get("SERPAPI_API_KEY", "").strip().strip("'\"")
+    if serpapi_key.lower().startswith("api_key="):
+        serpapi_key = serpapi_key.split("=", 1)[1].strip()
 
     try:
         if serpapi_key:
