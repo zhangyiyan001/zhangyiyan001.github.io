@@ -1,0 +1,59 @@
+name: Sync Google Scholar Metrics
+
+on:
+  schedule:
+    # Run daily at 00:00 UTC (08:00 Beijing Time)
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: sync-google-scholar
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sync Google Scholar metrics
+        env:
+          SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
+        run: python3 scripts/sync_scholar.py
+
+      - name: Commit and push updated metrics
+        id: commit
+        run: |
+          if git diff --quiet -- index.html js/config.js data/scholar-metrics.json && [ -z "$(git ls-files --others --exclude-standard data/scholar-metrics.json)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No metric changes to commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html js/config.js data/scholar-metrics.json
+
+          SYNC_DATE=$(python3 -c "import json; print(json.load(open('data/scholar-metrics.json'))['lastUpdated'])")
+          git commit -m "chore: sync Google Scholar metrics (${SYNC_DATE})"
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Request GitHub Pages rebuild
+        if: steps.commit.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"

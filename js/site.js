@@ -502,21 +502,39 @@
       });
     }
 
-    document.querySelectorAll("[data-metric]").forEach((element) => {
-      const key = element.dataset.metric;
-      const value = key === "publications" && Array.isArray(papersData)
-        ? papersData.length
-        : scholarMetrics[key];
-      if (Number.isFinite(value)) element.textContent = number.format(value);
-    });
+    const applyScholarMetrics = (metrics) => {
+      if (!metrics || typeof metrics !== "object") return;
+      document.querySelectorAll("[data-metric]").forEach((element) => {
+        const key = element.dataset.metric;
+        const rawValue = metrics[key];
+        const metricValue = rawValue === null || rawValue === undefined || rawValue === ""
+          ? Number.NaN
+          : Number(rawValue);
+        const value = key === "publications" && Array.isArray(papersData)
+          ? Math.max(papersData.length, Number.isFinite(metricValue) ? metricValue : 0)
+          : metricValue;
+        if (Number.isFinite(value)) element.textContent = number.format(value);
+      });
 
-    const snapshotDate = document.getElementById("scholarUpdated");
-    if (snapshotDate && scholarMetrics.lastUpdated) {
-      snapshotDate.dateTime = scholarMetrics.lastUpdated;
-      snapshotDate.textContent = new Intl.DateTimeFormat("en-GB", {
-        dateStyle: "medium",
-        timeZone: "UTC"
-      }).format(new Date(scholarMetrics.lastUpdated));
+      const snapshotDate = document.getElementById("scholarUpdated");
+      if (snapshotDate && metrics.lastUpdated) {
+        snapshotDate.dateTime = metrics.lastUpdated;
+        snapshotDate.textContent = new Intl.DateTimeFormat("en-GB", {
+          dateStyle: "medium",
+          timeZone: "UTC"
+        }).format(new Date(metrics.lastUpdated));
+      }
+    };
+
+    applyScholarMetrics(scholarMetrics);
+
+    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+      fetch("data/scholar-metrics.json", { cache: "no-cache" })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((latest) => {
+          if (latest) applyScholarMetrics(latest);
+        })
+        .catch(() => {});
     }
 
     const currentYear = document.getElementById("currentYear");
