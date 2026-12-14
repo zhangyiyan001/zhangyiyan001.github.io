@@ -2,8 +2,8 @@ name: Sync Google Scholar Metrics
 
 on:
   schedule:
-    # Run daily at 00:00 UTC (08:00 Beijing Time)
-    - cron: '0 0 * * *'
+    # Run daily at 00:17 UTC (08:17 Beijing Time) to avoid top-of-hour UTC 00:00 congestion
+    - cron: '17 0 * * *'
   workflow_dispatch:
 
 permissions:
