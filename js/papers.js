@@ -22,7 +22,7 @@ const papersData = [
         modelImage: "images/models/seed-to-semantics.webp",
         modelThumb: "images/models/thumbs/seed-to-semantics.webp",
         modelImageAlt: "Seed-to-Semantics learning pipeline",
-        citations: 11,
+        citations: 13,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:Zph67rFs4hoC"
     },
     {
@@ -67,7 +67,7 @@ const papersData = [
         modelImage: "images/models/dbs3tan-architecture.webp",
         modelThumb: "images/models/thumbs/dbs3tan-architecture.webp",
         modelImageAlt: "DBS3TAN Network Architecture",
-        citations: 57,
+        citations: 59,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:Tyk-4Ss8FVUC"
     },
     {
@@ -109,7 +109,7 @@ const papersData = [
         modelImage: "images/models/cmfaen-architecture.webp",
         modelThumb: "images/models/thumbs/cmfaen-architecture.webp",
         modelImageAlt: "CMFAEN Network Architecture",
-        citations: 62,
+        citations: 63,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:YsMSGLbcyi4C"
     },
     {
@@ -131,7 +131,7 @@ const papersData = [
         modelImage: "images/models/amsfn-architecture.webp",
         modelThumb: "images/models/thumbs/amsfn-architecture.webp",
         modelImageAlt: "AMSFN Network Architecture",
-        citations: 36,
+        citations: 38,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:_FxGoFyzp5QC"
     },
     {
@@ -153,7 +153,7 @@ const papersData = [
         modelImage: "images/models/e-mamba-architecture.webp",
         modelThumb: "images/models/thumbs/e-mamba-architecture.webp",
         modelImageAlt: "E-Mamba Network Architecture",
-        citations: 42,
+        citations: 43,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:LkGwnXOMwfcC"
     },
     {
@@ -174,7 +174,7 @@ const papersData = [
         hasModelImage: true,
         modelImage: "images/models/amsse-net.png",
         modelImageAlt: "AMSSE-Net Network Architecture",
-        citations: 93,
+        citations: 94,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:W7OEmFMy1HYC"
     },
     {
@@ -194,7 +194,7 @@ const papersData = [
         hasModelImage: true,
         modelImage: "images/models/msa-gcn.png",
         modelImageAlt: 'msa-gcn network architecture',
-        citations: 42,
+        citations: 43,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:eQOLeE2rZwMC"
     },
     {
@@ -399,7 +399,7 @@ const papersData = [
         doi: "10.1016/j.eswa.2025.128091",
         pdf: "https://doi.org/10.1016/j.eswa.2025.128091",
         code: null,
-        citations: 13,
+        citations: 14,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:5nxA0vEk-isC"
     },
     {

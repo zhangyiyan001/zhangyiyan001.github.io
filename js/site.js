@@ -379,6 +379,7 @@
     });
 
     render();
+    return { render };
   }
 
   function openImage(src, caption) {
@@ -462,7 +463,7 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     cleanupLegacyServiceWorkers();
-    bindPublications();
+    const publicationsView = bindPublications();
     bindNavigation();
 
     const mediaDialog = document.getElementById("mediaDialog");
@@ -523,6 +524,23 @@
           dateStyle: "medium",
           timeZone: "UTC"
         }).format(new Date(metrics.lastUpdated));
+      }
+
+      if (metrics.paperCitations && typeof metrics.paperCitations === "object" && Array.isArray(papersData)) {
+        let papersChanged = false;
+        papersData.forEach((paper) => {
+          if (!paper || typeof paper.scholarUrl !== "string") return;
+          const match = paper.scholarUrl.match(/citation_for_view=([^&]+)/);
+          if (!match) return;
+          const cid = match[1];
+          if (!Object.prototype.hasOwnProperty.call(metrics.paperCitations, cid)) return;
+          const nextCount = Number(metrics.paperCitations[cid]);
+          if (Number.isFinite(nextCount) && paper.citations !== nextCount) {
+            paper.citations = nextCount;
+            papersChanged = true;
+          }
+        });
+        if (papersChanged && publicationsView) publicationsView.render();
       }
     };
 

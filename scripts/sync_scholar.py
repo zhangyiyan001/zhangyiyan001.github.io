@@ -4,7 +4,8 @@
 Updates ONLY:
   - data/scholar-metrics.json
   - js/config.js (scholarMetrics fields)
-  - index.html (the 4 metric fallback values, #scholarUpdated date, and config.js cache query)
+  - js/papers.js (per-paper numeric citations matched by citation_for_view ID)
+  - index.html (the 4 metric fallback values, #scholarUpdated date, and config/papers cache query)
 
 Supports two sources:
   1. Official SerpApi Google Scholar Author API when SERPAPI_API_KEY is set.
@@ -84,6 +85,23 @@ def http_get_text(url: str, timeout: int = 25) -> str:
         raise RuntimeError(f"HTTP Error {exc.code}: {exc.reason}{detail}") from None
 
 
+def _extract_serpapi_article_citations(articles: list, target: dict[str, int]) -> None:
+    for art in articles:
+        if not isinstance(art, dict):
+            continue
+        cid = art.get("citation_id")
+        if not isinstance(cid, str) or not cid.strip():
+            continue
+        cited = art.get("cited_by")
+        val = cited.get("value") if isinstance(cited, dict) else None
+        if isinstance(val, int) and val >= 0:
+            target[cid.strip()] = val
+        elif isinstance(val, str) and val.replace(",", "").isdigit():
+            target[cid.strip()] = int(val.replace(",", ""))
+        else:
+            target[cid.strip()] = 0
+
+
 def fetch_via_serpapi(author_id: str, api_key: str) -> dict:
     base = "https://serpapi.com/search.json"
     params = {
@@ -100,7 +118,7 @@ def fetch_via_serpapi(author_id: str, api_key: str) -> dict:
         raise RuntimeError(f"SerpApi error: {data['error']}")
 
     table = data.get("cited_by", {}).get("table", [])
-    metrics: dict[str, int] = {}
+    metrics: dict[str, object] = {}
     for row in table:
         if "citations" in row and "all" in row["citations"]:
             metrics["totalCitations"] = int(row["citations"]["all"])
@@ -109,8 +127,11 @@ def fetch_via_serpapi(author_id: str, api_key: str) -> dict:
         elif "i10_index" in row and "all" in row["i10_index"]:
             metrics["i10Index"] = int(row["i10_index"]["all"])
 
+    paper_citations: dict[str, int] = {}
     articles = data.get("articles", [])
     pub_count = len(articles)
+    _extract_serpapi_article_citations(articles, paper_citations)
+
     # Paginate if author has > 100 publications on Google Scholar
     page_guard = 0
     while (
@@ -125,8 +146,10 @@ def fetch_via_serpapi(author_id: str, api_key: str) -> dict:
         data = json.loads(http_get_text(next_url))
         articles = data.get("articles", [])
         pub_count += len(articles)
+        _extract_serpapi_article_citations(articles, paper_citations)
 
     metrics["scholarPublications"] = pub_count
+    metrics["paperCitations"] = paper_citations
     metrics["source"] = "serpapi-google-scholar"
     return metrics
 
@@ -135,7 +158,8 @@ def fetch_via_google_scholar(author_id: str) -> dict:
     cstart = 0
     pagesize = 100
     total_pubs = 0
-    metrics: dict[str, int] = {}
+    metrics: dict[str, object] = {}
+    paper_citations: dict[str, int] = {}
 
     for page in range(6):
         url = (
@@ -168,8 +192,17 @@ def fetch_via_google_scholar(author_id: str) -> dict:
             metrics["hIndex"] = int(nums[2].replace(",", ""))
             metrics["i10Index"] = int(nums[4].replace(",", ""))
 
-        rows = len(re.findall(r'<tr\s+class="gsc_a_tr">', html))
+        row_blocks = re.findall(r'<tr\s+class="gsc_a_tr">(.*?)</tr>', html, flags=re.S)
+        rows = len(row_blocks)
         total_pubs += rows
+
+        for row_html in row_blocks:
+            m_id = re.search(r"citation_for_view=([A-Za-z0-9_:-]+)", row_html)
+            if not m_id:
+                continue
+            m_c = re.search(r'class="gsc_a_ac[^"]*"[^>]*>([\d,]*)</a>', row_html)
+            c_raw = m_c.group(1).replace(",", "") if m_c else ""
+            paper_citations[m_id.group(1)] = int(c_raw) if c_raw.isdigit() else 0
 
         more_disabled = bool(re.search(r'id="gsc_bpf_more"[^>]*\bdisabled\b', html))
         if more_disabled or rows < pagesize:
@@ -177,6 +210,7 @@ def fetch_via_google_scholar(author_id: str) -> dict:
         cstart += pagesize
 
     metrics["scholarPublications"] = total_pubs
+    metrics["paperCitations"] = paper_citations
     metrics["source"] = "google-scholar"
     return metrics
 
@@ -222,6 +256,35 @@ def update_config_js(payload: dict) -> bool:
     return False
 
 
+def update_papers_js(paper_citations: dict[str, int]) -> tuple[bool, int]:
+    if not PAPERS_JS.exists() or not paper_citations:
+        return False, 0
+
+    orig = PAPERS_JS.read_text(encoding="utf-8")
+    updated_count = 0
+
+    pattern = re.compile(
+        r"(citations\s*:\s*)(\d+|null)(,\s*\r?\n\s*scholarUrl\s*:\s*['\"][^'\"]*citation_for_view=([A-Za-z0-9_:-]+)[^'\"]*['\"])"
+    )
+
+    def _replace(match: re.Match[str]) -> str:
+        nonlocal updated_count
+        prefix, old_raw, suffix, cid = match.groups()
+        if cid not in paper_citations:
+            return match.group(0)
+        new_val = str(paper_citations[cid])
+        if old_raw != new_val:
+            updated_count += 1
+            return f"{prefix}{new_val}{suffix}"
+        return match.group(0)
+
+    updated = pattern.sub(_replace, orig)
+    if updated != orig:
+        PAPERS_JS.write_text(updated, encoding="utf-8", newline="")
+        return True, updated_count
+    return False, 0
+
+
 def update_index_html(payload: dict) -> bool:
     orig = INDEX_HTML.read_text(encoding="utf-8")
     updated = orig
@@ -251,10 +314,16 @@ def update_index_html(payload: dict) -> bool:
     if count != 1:
         raise RuntimeError(f"Failed to update #scholarUpdated in {INDEX_HTML}")
 
-    # Bump js/config.js cache-buster query string to match sync date
+    # Bump js/config.js and js/papers.js cache-buster query strings to match sync date
     version_tag = date_iso.replace("-", "")
     updated, _ = re.subn(
         r'(<script\s+src="js/config\.js)\?v=[^"]*(")',
+        rf"\g<1>?v={version_tag}\g<2>",
+        updated,
+        count=1,
+    )
+    updated, _ = re.subn(
+        r'(<script\s+src="js/papers\.js)\?v=[^"]*(")',
         rf"\g<1>?v={version_tag}\g<2>",
         updated,
         count=1,
@@ -275,6 +344,7 @@ def update_metrics_json(payload: dict) -> bool:
         "i10Index",
         "publications",
         "scholarPublications",
+        "paperCitations",
         "lastUpdated",
         "source",
     )
@@ -317,6 +387,7 @@ def main() -> int:
     now_bj = dt.datetime.now(BEIJING_TZ)
     last_updated = now_bj.date().isoformat()
     synced_at = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    paper_citations = dict(sorted(raw.get("paperCitations", {}).items()))
 
     payload = {
         "authorId": author_id,
@@ -325,6 +396,7 @@ def main() -> int:
         "i10Index": raw["i10Index"],
         "publications": publications,
         "scholarPublications": raw["scholarPublications"],
+        "paperCitations": paper_citations,
         "lastUpdated": last_updated,
         "syncedAt": synced_at,
         "source": raw["source"],
@@ -332,15 +404,20 @@ def main() -> int:
 
     changed_json = update_metrics_json(payload)
     changed_cfg = update_config_js(payload)
+    changed_papers, papers_updated_count = update_papers_js(paper_citations)
     changed_html = update_index_html(payload)
 
     print(
         f"Synced ({payload['source']}): citations={payload['totalCitations']}, "
         f"hIndex={payload['hIndex']}, i10Index={payload['i10Index']}, "
         f"publications={payload['publications']} (scholar={payload['scholarPublications']}, "
-        f"papers.js={local_papers}), lastUpdated={payload['lastUpdated']}"
+        f"papers.js={local_papers}, matched_paper_citations={len(paper_citations)}, "
+        f"papers_updated={papers_updated_count}), lastUpdated={payload['lastUpdated']}"
     )
-    print(f"Files updated: json={changed_json}, config.js={changed_cfg}, index.html={changed_html}")
+    print(
+        f"Files updated: json={changed_json}, config.js={changed_cfg}, "
+        f"papers.js={changed_papers}, index.html={changed_html}"
+    )
     return 0
 
 
