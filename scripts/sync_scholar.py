@@ -85,21 +85,41 @@ def http_get_text(url: str, timeout: int = 25) -> str:
         raise RuntimeError(f"HTTP Error {exc.code}: {exc.reason}{detail}") from None
 
 
+def _parse_nonneg_int(val: object, field_name: str) -> int:
+    if isinstance(val, bool):
+        raise ValueError(f"Invalid boolean for {field_name}: {val!r}")
+    if isinstance(val, int):
+        if val < 0:
+            raise ValueError(f"Negative integer for {field_name}: {val!r}")
+        return val
+    if isinstance(val, str):
+        cleaned = val.strip().replace(",", "")
+        if cleaned.isdigit():
+            return int(cleaned)
+    raise ValueError(f"Invalid integer for {field_name}: {val!r}")
+
+
 def _extract_serpapi_article_citations(articles: list, target: dict[str, int]) -> None:
+    if not isinstance(articles, list):
+        raise RuntimeError(f"Unexpected SerpApi articles format: {type(articles).__name__}")
     for art in articles:
         if not isinstance(art, dict):
-            continue
+            raise RuntimeError(f"Unexpected SerpApi article entry: {art!r}")
         cid = art.get("citation_id")
         if not isinstance(cid, str) or not cid.strip():
-            continue
+            raise RuntimeError(f"Missing citation_id in SerpApi article: {art.get('title')!r}")
+        cid = cid.strip()
         cited = art.get("cited_by")
-        val = cited.get("value") if isinstance(cited, dict) else None
-        if isinstance(val, int) and val >= 0:
-            target[cid.strip()] = val
-        elif isinstance(val, str) and val.replace(",", "").isdigit():
-            target[cid.strip()] = int(val.replace(",", ""))
+        if cited is None:
+            target[cid] = 0
+            continue
+        if not isinstance(cited, dict):
+            raise ValueError(f"Unexpected cited_by format for {cid}: {cited!r}")
+        val = cited.get("value")
+        if val is None or (isinstance(val, str) and val.strip() == ""):
+            target[cid] = 0
         else:
-            target[cid.strip()] = 0
+            target[cid] = _parse_nonneg_int(val, f"cited_by.value({cid})")
 
 
 def fetch_via_serpapi(author_id: str, api_key: str) -> dict:
@@ -121,11 +141,11 @@ def fetch_via_serpapi(author_id: str, api_key: str) -> dict:
     metrics: dict[str, object] = {}
     for row in table:
         if "citations" in row and "all" in row["citations"]:
-            metrics["totalCitations"] = int(row["citations"]["all"])
+            metrics["totalCitations"] = _parse_nonneg_int(row["citations"]["all"], "totalCitations")
         elif "h_index" in row and "all" in row["h_index"]:
-            metrics["hIndex"] = int(row["h_index"]["all"])
+            metrics["hIndex"] = _parse_nonneg_int(row["h_index"]["all"], "hIndex")
         elif "i10_index" in row and "all" in row["i10_index"]:
-            metrics["i10Index"] = int(row["i10_index"]["all"])
+            metrics["i10Index"] = _parse_nonneg_int(row["i10_index"]["all"], "i10Index")
 
     paper_citations: dict[str, int] = {}
     articles = data.get("articles", [])
@@ -133,17 +153,23 @@ def fetch_via_serpapi(author_id: str, api_key: str) -> dict:
     _extract_serpapi_article_citations(articles, paper_citations)
 
     # Paginate if author has > 100 publications on Google Scholar
+    max_extra_pages = 5
     page_guard = 0
     while (
         isinstance(data.get("serpapi_pagination"), dict)
         and data["serpapi_pagination"].get("next")
         and len(articles) == 100
-        and page_guard < 5
     ):
+        if page_guard >= max_extra_pages:
+            raise RuntimeError(
+                "SerpApi pagination exceeded page limit; aborting to avoid truncated publication list."
+            )
         page_guard += 1
         params["start"] = str(page_guard * 100)
         next_url = f"{base}?{urllib.parse.urlencode(params)}"
         data = json.loads(http_get_text(next_url))
+        if "error" in data:
+            raise RuntimeError(f"SerpApi pagination error (page {page_guard + 1}): {data['error']}")
         articles = data.get("articles", [])
         pub_count += len(articles)
         _extract_serpapi_article_citations(articles, paper_citations)
@@ -160,6 +186,7 @@ def fetch_via_google_scholar(author_id: str) -> dict:
     total_pubs = 0
     metrics: dict[str, object] = {}
     paper_citations: dict[str, int] = {}
+    finished = False
 
     for page in range(6):
         url = (
@@ -188,26 +215,35 @@ def fetch_via_google_scholar(author_id: str) -> dict:
             if len(nums) < 6:
                 raise RuntimeError(f"Unexpected Google Scholar metrics table format: {nums!r}")
             # Order in #gsc_rsb_st: Citations (All, Since), h-index (All, Since), i10-index (All, Since)
-            metrics["totalCitations"] = int(nums[0].replace(",", ""))
-            metrics["hIndex"] = int(nums[2].replace(",", ""))
-            metrics["i10Index"] = int(nums[4].replace(",", ""))
+            metrics["totalCitations"] = _parse_nonneg_int(nums[0], "totalCitations")
+            metrics["hIndex"] = _parse_nonneg_int(nums[2], "hIndex")
+            metrics["i10Index"] = _parse_nonneg_int(nums[4], "i10Index")
 
         row_blocks = re.findall(r'<tr\s+class="gsc_a_tr">(.*?)</tr>', html, flags=re.S)
         rows = len(row_blocks)
         total_pubs += rows
 
         for row_html in row_blocks:
-            m_id = re.search(r"citation_for_view=([A-Za-z0-9_:-]+)", row_html)
+            m_id = re.search(r'citation_for_view=([^&"\'\s<>]+)', row_html)
             if not m_id:
-                continue
-            m_c = re.search(r'class="gsc_a_ac[^"]*"[^>]*>([\d,]*)</a>', row_html)
-            c_raw = m_c.group(1).replace(",", "") if m_c else ""
-            paper_citations[m_id.group(1)] = int(c_raw) if c_raw.isdigit() else 0
+                raise RuntimeError("Missing citation_for_view ID in Google Scholar article row.")
+            cid = urllib.parse.unquote(m_id.group(1)).strip()
+            m_c = re.search(r'class="gsc_a_ac[^"]*"[^>]*>([\d,\s]*)</a>', row_html)
+            if not m_c:
+                raise RuntimeError(f"Missing citation cell markup for {cid} in Google Scholar HTML.")
+            c_raw = m_c.group(1).strip()
+            paper_citations[cid] = 0 if c_raw == "" else _parse_nonneg_int(c_raw, f"citations({cid})")
 
         more_disabled = bool(re.search(r'id="gsc_bpf_more"[^>]*\bdisabled\b', html))
         if more_disabled or rows < pagesize:
+            finished = True
             break
         cstart += pagesize
+
+    if not finished:
+        raise RuntimeError(
+            "Google Scholar pagination exceeded page limit; aborting to avoid truncated publication list."
+        )
 
     metrics["scholarPublications"] = total_pubs
     metrics["paperCitations"] = paper_citations
@@ -218,10 +254,28 @@ def fetch_via_google_scholar(author_id: str) -> dict:
 def validate_metrics(m: dict) -> None:
     for key in ("totalCitations", "hIndex", "i10Index", "scholarPublications"):
         val = m.get(key)
-        if not isinstance(val, int) or val < 0:
+        if isinstance(val, bool) or not isinstance(val, int) or val < 0:
             raise ValueError(f"Invalid metric {key}={val!r}")
     if m["scholarPublications"] == 0:
         raise ValueError("Refusing to write zero publications from Google Scholar.")
+
+    paper_citations = m.get("paperCitations")
+    if not isinstance(paper_citations, dict):
+        raise ValueError("Missing or invalid paperCitations mapping.")
+    if len(paper_citations) != m["scholarPublications"]:
+        raise ValueError(
+            f"Incomplete paperCitations mapping: got {len(paper_citations)} unique IDs "
+            f"for {m['scholarPublications']} publications."
+        )
+    for cid, count in paper_citations.items():
+        if not isinstance(cid, str) or not cid.strip():
+            raise ValueError(f"Invalid paper citation ID: {cid!r}")
+        if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+            raise ValueError(f"Invalid paper citation count for {cid}: {count!r}")
+    if m["totalCitations"] > 0 and sum(paper_citations.values()) == 0:
+        raise ValueError(
+            "Refusing to overwrite paper citations: totalCitations > 0 but all per-paper counts are 0."
+        )
 
 
 def format_en_gb_medium(date_iso: str) -> str:
@@ -233,7 +287,7 @@ def format_en_gb_medium(date_iso: str) -> str:
     return f"{d.day} {months[d.month - 1]} {d.year}"
 
 
-def update_config_js(payload: dict) -> bool:
+def prepare_config_js(payload: dict) -> str | None:
     orig = CONFIG_JS.read_text(encoding="utf-8")
     updated = orig
 
@@ -250,42 +304,44 @@ def update_config_js(payload: dict) -> bool:
             raise RuntimeError(f"Failed to update pattern {pattern!r} in {CONFIG_JS}")
         updated = new_text
 
-    if updated != orig:
-        CONFIG_JS.write_text(updated, encoding="utf-8", newline="")
-        return True
-    return False
+    return updated if updated != orig else None
 
 
-def update_papers_js(paper_citations: dict[str, int]) -> tuple[bool, int]:
+def prepare_papers_js(paper_citations: dict[str, int]) -> tuple[str | None, int]:
     if not PAPERS_JS.exists() or not paper_citations:
-        return False, 0
+        return None, 0
 
     orig = PAPERS_JS.read_text(encoding="utf-8")
     updated_count = 0
 
-    pattern = re.compile(
-        r"(citations\s*:\s*)(\d+|null)(,\s*\r?\n\s*scholarUrl\s*:\s*['\"][^'\"]*citation_for_view=([A-Za-z0-9_:-]+)[^'\"]*['\"])"
-    )
+    # Match each individual paper object block regardless of field order between citations & scholarUrl
+    block_pattern = re.compile(r"\{[^{}]*\}", flags=re.S)
+    url_pattern = re.compile(r"scholarUrl\s*:\s*['\"][^'\"]*citation_for_view=([^&'\"\s]+)[^'\"]*['\"]")
+    cite_pattern = re.compile(r"(citations\s*:\s*)(\d+|null)")
 
-    def _replace(match: re.Match[str]) -> str:
+    def _replace_block(match: re.Match[str]) -> str:
         nonlocal updated_count
-        prefix, old_raw, suffix, cid = match.groups()
+        block = match.group(0)
+        m_url = url_pattern.search(block)
+        if not m_url:
+            return block
+        cid = urllib.parse.unquote(m_url.group(1)).strip()
         if cid not in paper_citations:
-            return match.group(0)
+            return block
         new_val = str(paper_citations[cid])
-        if old_raw != new_val:
-            updated_count += 1
-            return f"{prefix}{new_val}{suffix}"
-        return match.group(0)
+        m_cite = cite_pattern.search(block)
+        if not m_cite:
+            return block
+        if m_cite.group(2) == new_val:
+            return block
+        updated_count += 1
+        return cite_pattern.sub(rf"\g<1>{new_val}", block, count=1)
 
-    updated = pattern.sub(_replace, orig)
-    if updated != orig:
-        PAPERS_JS.write_text(updated, encoding="utf-8", newline="")
-        return True, updated_count
-    return False, 0
+    updated = block_pattern.sub(_replace_block, orig)
+    return (updated if updated != orig else None), updated_count
 
 
-def update_index_html(payload: dict) -> bool:
+def prepare_index_html(payload: dict) -> str | None:
     orig = INDEX_HTML.read_text(encoding="utf-8")
     updated = orig
 
@@ -329,14 +385,10 @@ def update_index_html(payload: dict) -> bool:
         count=1,
     )
 
-    if updated != orig:
-        INDEX_HTML.write_text(updated, encoding="utf-8", newline="")
-        return True
-    return False
+    return updated if updated != orig else None
 
 
-def update_metrics_json(payload: dict) -> bool:
-    METRICS_JSON.parent.mkdir(parents=True, exist_ok=True)
+def prepare_metrics_json(payload: dict) -> str | None:
     compare_keys = (
         "authorId",
         "totalCitations",
@@ -352,12 +404,17 @@ def update_metrics_json(payload: dict) -> bool:
         try:
             existing = json.loads(METRICS_JSON.read_text(encoding="utf-8"))
             if all(existing.get(k) == payload.get(k) for k in compare_keys):
-                return False
+                return None
         except (ValueError, OSError):
             pass
-    new_content = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
-    METRICS_JSON.write_text(new_content, encoding="utf-8", newline="\n")
-    return True
+    return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+
+
+def _write_atomic(path: Path, content: str, newline: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.with_name(f".{path.name}.tmp")
+    tmp_path.write_text(content, encoding="utf-8", newline=newline)
+    os.replace(tmp_path, path)
 
 
 def main() -> int:
@@ -373,39 +430,48 @@ def main() -> int:
         else:
             print(f"Fetching Google Scholar metrics for {author_id} directly...")
             raw = fetch_via_google_scholar(author_id)
+        validate_metrics(raw)
+
+        local_papers = count_local_papers()
+        # Keep publications consistent with the homepage list while still auto-incrementing
+        # if Google Scholar indexes newer works before js/papers.js is updated.
+        publications = max(raw["scholarPublications"], local_papers)
+
+        now_bj = dt.datetime.now(BEIJING_TZ)
+        last_updated = now_bj.date().isoformat()
+        synced_at = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        paper_citations = dict(sorted(raw.get("paperCitations", {}).items()))
+
+        payload = {
+            "authorId": author_id,
+            "totalCitations": raw["totalCitations"],
+            "hIndex": raw["hIndex"],
+            "i10Index": raw["i10Index"],
+            "publications": publications,
+            "scholarPublications": raw["scholarPublications"],
+            "paperCitations": paper_citations,
+            "lastUpdated": last_updated,
+            "syncedAt": synced_at,
+            "source": raw["source"],
+        }
+
+        # Prepare and validate ALL file edits in memory before writing anything to disk
+        next_json = prepare_metrics_json(payload)
+        next_cfg = prepare_config_js(payload)
+        next_papers, papers_updated_count = prepare_papers_js(paper_citations)
+        next_html = prepare_index_html(payload)
     except (urllib.error.URLError, TimeoutError, RuntimeError, ValueError) as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)
         return 1
 
-    validate_metrics(raw)
-
-    local_papers = count_local_papers()
-    # Keep publications consistent with the homepage list while still auto-incrementing
-    # if Google Scholar indexes newer works before js/papers.js is updated.
-    publications = max(raw["scholarPublications"], local_papers)
-
-    now_bj = dt.datetime.now(BEIJING_TZ)
-    last_updated = now_bj.date().isoformat()
-    synced_at = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    paper_citations = dict(sorted(raw.get("paperCitations", {}).items()))
-
-    payload = {
-        "authorId": author_id,
-        "totalCitations": raw["totalCitations"],
-        "hIndex": raw["hIndex"],
-        "i10Index": raw["i10Index"],
-        "publications": publications,
-        "scholarPublications": raw["scholarPublications"],
-        "paperCitations": paper_citations,
-        "lastUpdated": last_updated,
-        "syncedAt": synced_at,
-        "source": raw["source"],
-    }
-
-    changed_json = update_metrics_json(payload)
-    changed_cfg = update_config_js(payload)
-    changed_papers, papers_updated_count = update_papers_js(paper_citations)
-    changed_html = update_index_html(payload)
+    if next_json is not None:
+        _write_atomic(METRICS_JSON, next_json, newline="\n")
+    if next_cfg is not None:
+        _write_atomic(CONFIG_JS, next_cfg, newline="")
+    if next_papers is not None:
+        _write_atomic(PAPERS_JS, next_papers, newline="")
+    if next_html is not None:
+        _write_atomic(INDEX_HTML, next_html, newline="")
 
     print(
         f"Synced ({payload['source']}): citations={payload['totalCitations']}, "
@@ -415,8 +481,8 @@ def main() -> int:
         f"papers_updated={papers_updated_count}), lastUpdated={payload['lastUpdated']}"
     )
     print(
-        f"Files updated: json={changed_json}, config.js={changed_cfg}, "
-        f"papers.js={changed_papers}, index.html={changed_html}"
+        f"Files updated: json={next_json is not None}, config.js={next_cfg is not None}, "
+        f"papers.js={next_papers is not None}, index.html={next_html is not None}"
     )
     return 0
 

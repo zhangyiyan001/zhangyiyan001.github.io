@@ -518,12 +518,15 @@
       });
 
       const snapshotDate = document.getElementById("scholarUpdated");
-      if (snapshotDate && metrics.lastUpdated) {
-        snapshotDate.dateTime = metrics.lastUpdated;
-        snapshotDate.textContent = new Intl.DateTimeFormat("en-GB", {
-          dateStyle: "medium",
-          timeZone: "UTC"
-        }).format(new Date(metrics.lastUpdated));
+      if (snapshotDate && typeof metrics.lastUpdated === "string") {
+        const parsedDate = new Date(metrics.lastUpdated);
+        if (!Number.isNaN(parsedDate.getTime())) {
+          snapshotDate.dateTime = metrics.lastUpdated;
+          snapshotDate.textContent = new Intl.DateTimeFormat("en-GB", {
+            dateStyle: "medium",
+            timeZone: "UTC"
+          }).format(parsedDate);
+        }
       }
 
       if (metrics.paperCitations && typeof metrics.paperCitations === "object" && Array.isArray(papersData)) {
@@ -532,10 +535,12 @@
           if (!paper || typeof paper.scholarUrl !== "string") return;
           const match = paper.scholarUrl.match(/citation_for_view=([^&]+)/);
           if (!match) return;
-          const cid = match[1];
+          const cid = decodeURIComponent(match[1]);
           if (!Object.prototype.hasOwnProperty.call(metrics.paperCitations, cid)) return;
-          const nextCount = Number(metrics.paperCitations[cid]);
-          if (Number.isFinite(nextCount) && paper.citations !== nextCount) {
+          const rawCount = metrics.paperCitations[cid];
+          if (rawCount === null || rawCount === undefined || rawCount === "") return;
+          const nextCount = Number(rawCount);
+          if (Number.isFinite(nextCount) && nextCount >= 0 && paper.citations !== nextCount) {
             paper.citations = nextCount;
             papersChanged = true;
           }
@@ -544,13 +549,23 @@
       }
     };
 
+    const isSnapshotFreshEnough = (candidate, baseline) => {
+      if (!candidate || typeof candidate !== "object") return false;
+      const candDate = typeof candidate.lastUpdated === "string" ? candidate.lastUpdated : "";
+      const baseDate = baseline && typeof baseline.lastUpdated === "string" ? baseline.lastUpdated : "";
+      if (/^\d{4}-\d{2}-\d{2}$/.test(candDate) && /^\d{4}-\d{2}-\d{2}$/.test(baseDate)) {
+        return candDate >= baseDate;
+      }
+      return true;
+    };
+
     applyScholarMetrics(scholarMetrics);
 
     if (window.location.protocol === "http:" || window.location.protocol === "https:") {
       fetch("data/scholar-metrics.json", { cache: "no-cache" })
         .then((response) => (response.ok ? response.json() : null))
         .then((latest) => {
-          if (latest) applyScholarMetrics(latest);
+          if (isSnapshotFreshEnough(latest, scholarMetrics)) applyScholarMetrics(latest);
         })
         .catch(() => {});
     }
