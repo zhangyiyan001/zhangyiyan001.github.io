@@ -4,6 +4,8 @@ on:
   schedule:
     # Run daily at 00:19 UTC (08:19 Beijing Time) to avoid top-of-hour congestion
     - cron: '19 0 * * *'
+    # Temporary one-time live schedule verification at 05:12 UTC (13:12 Beijing Time)
+    - cron: '12 5 * * *'
   workflow_dispatch:
 
 permissions:
