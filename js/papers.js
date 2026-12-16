@@ -45,7 +45,7 @@ const papersData = [
         modelImage: "images/models/multimodal-transformer-architecture.webp",
         modelThumb: "images/models/thumbs/multimodal-transformer-architecture.webp",
         modelImageAlt: "Multimodal Transformer Network Architecture",
-        citations: 83,
+        citations: 85,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:Y0pCki6q_DkC"
     },
     {
@@ -131,7 +131,7 @@ const papersData = [
         modelImage: "images/models/amsfn-architecture.webp",
         modelThumb: "images/models/thumbs/amsfn-architecture.webp",
         modelImageAlt: "AMSFN Network Architecture",
-        citations: 38,
+        citations: 39,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:_FxGoFyzp5QC"
     },
     {
@@ -153,7 +153,7 @@ const papersData = [
         modelImage: "images/models/e-mamba-architecture.webp",
         modelThumb: "images/models/thumbs/e-mamba-architecture.webp",
         modelImageAlt: "E-Mamba Network Architecture",
-        citations: 43,
+        citations: 44,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:LkGwnXOMwfcC"
     },
     {
