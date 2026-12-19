@@ -1,6 +1,6 @@
 {
   "authorId": "ALuJTwMAAAAJ",
-  "totalCitations": 848,
+  "totalCitations": 851,
   "hIndex": 16,
   "i10Index": 18,
   "publications": 30,
@@ -12,7 +12,7 @@
     "ALuJTwMAAAAJ:8k81kl-MbHgC": 0,
     "ALuJTwMAAAAJ:9yKSN-GCB0IC": 6,
     "ALuJTwMAAAAJ:KlAtU1dfN6UC": 1,
-    "ALuJTwMAAAAJ:LkGwnXOMwfcC": 44,
+    "ALuJTwMAAAAJ:LkGwnXOMwfcC": 45,
     "ALuJTwMAAAAJ:MXK_kJrjxJIC": 4,
     "ALuJTwMAAAAJ:Se3iqnhoufwC": 17,
     "ALuJTwMAAAAJ:Tyk-4Ss8FVUC": 59,
@@ -21,10 +21,10 @@
     "ALuJTwMAAAAJ:UebtZRa9Y70C": 50,
     "ALuJTwMAAAAJ:W7OEmFMy1HYC": 94,
     "ALuJTwMAAAAJ:Y0pCki6q_DkC": 85,
-    "ALuJTwMAAAAJ:YOwf2qJgpHMC": 0,
+    "ALuJTwMAAAAJ:YOwf2qJgpHMC": 1,
     "ALuJTwMAAAAJ:YsMSGLbcyi4C": 63,
     "ALuJTwMAAAAJ:Zph67rFs4hoC": 14,
-    "ALuJTwMAAAAJ:_FxGoFyzp5QC": 39,
+    "ALuJTwMAAAAJ:_FxGoFyzp5QC": 40,
     "ALuJTwMAAAAJ:d1gkVwhDpl0C": 20,
     "ALuJTwMAAAAJ:eQOLeE2rZwMC": 43,
     "ALuJTwMAAAAJ:kNdYIx-mwKoC": 4,
@@ -35,7 +35,7 @@
     "ALuJTwMAAAAJ:ufrVoPGSRksC": 43,
     "ALuJTwMAAAAJ:zYLM7Y9cAGgC": 33
   },
-  "lastUpdated": "2026-12-18",
-  "syncedAt": "2026-12-18T00:26:32Z",
+  "lastUpdated": "2026-12-19",
+  "syncedAt": "2026-12-19T00:26:08Z",
   "source": "serpapi-google-scholar"
 }

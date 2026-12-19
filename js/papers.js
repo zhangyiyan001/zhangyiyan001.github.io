@@ -131,7 +131,7 @@ const papersData = [
         modelImage: "images/models/amsfn-architecture.webp",
         modelThumb: "images/models/thumbs/amsfn-architecture.webp",
         modelImageAlt: "AMSFN Network Architecture",
-        citations: 39,
+        citations: 40,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:_FxGoFyzp5QC"
     },
     {
@@ -153,7 +153,7 @@ const papersData = [
         modelImage: "images/models/e-mamba-architecture.webp",
         modelThumb: "images/models/thumbs/e-mamba-architecture.webp",
         modelImageAlt: "E-Mamba Network Architecture",
-        citations: 44,
+        citations: 45,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:LkGwnXOMwfcC"
     },
     {
@@ -492,7 +492,7 @@ const papersData = [
         doi: "10.1109/tip.2026.3733415",
         pdf: "https://doi.org/10.1109/TIP.2026.3733415",
         code: null,
-        citations: 0,
+        citations: 1,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:YOwf2qJgpHMC"
     },
     {
