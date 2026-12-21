@@ -255,7 +255,7 @@ const papersData = [
         hasModelImage: true,
         modelImage: 'images/models/srgmgn.png',
         modelImageAlt: 'srgmgn network architecture',
-        citations: 17,
+        citations: 18,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:Se3iqnhoufwC"
     },
     {
@@ -369,7 +369,7 @@ const papersData = [
         doi: "10.1016/j.ipm.2025.104106",
         pdf: "https://doi.org/10.1016/j.ipm.2025.104106",
         code: null,
-        citations: 43,
+        citations: 44,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:ufrVoPGSRksC"
     },
     {
@@ -429,7 +429,7 @@ const papersData = [
         doi: "10.1016/j.vlsi.2025.102384",
         pdf: "https://doi.org/10.1016/j.vlsi.2025.102384",
         code: null,
-        citations: 4,
+        citations: 5,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:MXK_kJrjxJIC"
     },
     {
