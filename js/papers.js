@@ -22,7 +22,7 @@ const papersData = [
         modelImage: "images/models/seed-to-semantics.webp",
         modelThumb: "images/models/thumbs/seed-to-semantics.webp",
         modelImageAlt: "Seed-to-Semantics learning pipeline",
-        citations: 14,
+        citations: 16,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:Zph67rFs4hoC"
     },
     {
@@ -109,7 +109,7 @@ const papersData = [
         modelImage: "images/models/cmfaen-architecture.webp",
         modelThumb: "images/models/thumbs/cmfaen-architecture.webp",
         modelImageAlt: "CMFAEN Network Architecture",
-        citations: 63,
+        citations: 64,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:YsMSGLbcyi4C"
     },
     {
@@ -131,7 +131,7 @@ const papersData = [
         modelImage: "images/models/amsfn-architecture.webp",
         modelThumb: "images/models/thumbs/amsfn-architecture.webp",
         modelImageAlt: "AMSFN Network Architecture",
-        citations: 40,
+        citations: 41,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:_FxGoFyzp5QC"
     },
     {
@@ -174,7 +174,7 @@ const papersData = [
         hasModelImage: true,
         modelImage: "images/models/amsse-net.png",
         modelImageAlt: "AMSSE-Net Network Architecture",
-        citations: 94,
+        citations: 95,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:W7OEmFMy1HYC"
     },
     {
@@ -194,7 +194,7 @@ const papersData = [
         hasModelImage: true,
         modelImage: "images/models/msa-gcn.png",
         modelImageAlt: 'msa-gcn network architecture',
-        citations: 43,
+        citations: 44,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:eQOLeE2rZwMC"
     },
     {
@@ -369,7 +369,7 @@ const papersData = [
         doi: "10.1016/j.ipm.2025.104106",
         pdf: "https://doi.org/10.1016/j.ipm.2025.104106",
         code: null,
-        citations: 44,
+        citations: 45,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:ufrVoPGSRksC"
     },
     {
