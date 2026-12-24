@@ -22,7 +22,7 @@ const papersData = [
         modelImage: "images/models/seed-to-semantics.webp",
         modelThumb: "images/models/thumbs/seed-to-semantics.webp",
         modelImageAlt: "Seed-to-Semantics learning pipeline",
-        citations: 16,
+        citations: 17,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:Zph67rFs4hoC"
     },
     {

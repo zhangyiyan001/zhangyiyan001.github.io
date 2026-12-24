@@ -1,6 +1,6 @@
 {
   "authorId": "ALuJTwMAAAAJ",
-  "totalCitations": 861,
+  "totalCitations": 862,
   "hIndex": 16,
   "i10Index": 18,
   "publications": 30,
@@ -23,7 +23,7 @@
     "ALuJTwMAAAAJ:Y0pCki6q_DkC": 85,
     "ALuJTwMAAAAJ:YOwf2qJgpHMC": 1,
     "ALuJTwMAAAAJ:YsMSGLbcyi4C": 64,
-    "ALuJTwMAAAAJ:Zph67rFs4hoC": 16,
+    "ALuJTwMAAAAJ:Zph67rFs4hoC": 17,
     "ALuJTwMAAAAJ:_FxGoFyzp5QC": 41,
     "ALuJTwMAAAAJ:_kc_bZDykSQC": 0,
     "ALuJTwMAAAAJ:d1gkVwhDpl0C": 20,
@@ -36,7 +36,7 @@
     "ALuJTwMAAAAJ:ufrVoPGSRksC": 45,
     "ALuJTwMAAAAJ:zYLM7Y9cAGgC": 33
   },
-  "lastUpdated": "2026-12-23",
-  "syncedAt": "2026-12-23T00:26:17Z",
+  "lastUpdated": "2026-12-24",
+  "syncedAt": "2026-12-24T00:26:19Z",
   "source": "serpapi-google-scholar"
 }
