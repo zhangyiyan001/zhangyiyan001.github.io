@@ -109,7 +109,7 @@ const papersData = [
         modelImage: "images/models/cmfaen-architecture.webp",
         modelThumb: "images/models/thumbs/cmfaen-architecture.webp",
         modelImageAlt: "CMFAEN Network Architecture",
-        citations: 64,
+        citations: 65,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:YsMSGLbcyi4C"
     },
     {
