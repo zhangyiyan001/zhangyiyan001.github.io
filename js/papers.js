@@ -22,7 +22,7 @@ const papersData = [
         modelImage: "images/models/seed-to-semantics.webp",
         modelThumb: "images/models/thumbs/seed-to-semantics.webp",
         modelImageAlt: "Seed-to-Semantics learning pipeline",
-        citations: 17,
+        citations: 18,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:Zph67rFs4hoC"
     },
     {
@@ -87,7 +87,7 @@ const papersData = [
         hasModelImage: true,
         modelImage: "images/models/dsconv-autoencoder-architecture.png",
         modelImageAlt: "DSConv Autoencoder Architecture",
-        citations: 33,
+        citations: 34,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:zYLM7Y9cAGgC"
     },
     {
