@@ -14,7 +14,7 @@ const scholarMetrics = {
     hIndex: 16,
     i10Index: 18,
     publications: 30,
-    lastUpdated: '2026-12-27',
+    lastUpdated: '2026-12-28',
     scholarUrl: socialLinks.googleScholar
 };
 
