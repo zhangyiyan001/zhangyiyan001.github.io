@@ -45,7 +45,7 @@ const papersData = [
         modelImage: "images/models/multimodal-transformer-architecture.webp",
         modelThumb: "images/models/thumbs/multimodal-transformer-architecture.webp",
         modelImageAlt: "Multimodal Transformer Network Architecture",
-        citations: 85,
+        citations: 86,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:Y0pCki6q_DkC"
     },
     {
