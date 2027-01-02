@@ -10,11 +10,11 @@ const socialLinks = {
 
 // Google Scholar Metrics Configuration
 const scholarMetrics = {
-    totalCitations: 866,
-    hIndex: 16,
+    totalCitations: 872,
+    hIndex: 17,
     i10Index: 18,
     publications: 30,
-    lastUpdated: '2027-01-01',
+    lastUpdated: '2027-01-02',
     scholarUrl: socialLinks.googleScholar
 };
 

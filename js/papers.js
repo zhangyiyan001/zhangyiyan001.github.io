@@ -153,7 +153,7 @@ const papersData = [
         modelImage: "images/models/e-mamba-architecture.webp",
         modelThumb: "images/models/thumbs/e-mamba-architecture.webp",
         modelImageAlt: "E-Mamba Network Architecture",
-        citations: 45,
+        citations: 46,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:LkGwnXOMwfcC"
     },
     {
@@ -194,7 +194,7 @@ const papersData = [
         hasModelImage: true,
         modelImage: "images/models/msa-gcn.png",
         modelImageAlt: 'msa-gcn network architecture',
-        citations: 44,
+        citations: 45,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:eQOLeE2rZwMC"
     },
     {
@@ -235,7 +235,7 @@ const papersData = [
         hasModelImage: true,
         modelImage: 'images/models/dfcpc.png',
         modelImageAlt: 'dfcpc network architecture',
-        citations: 16,
+        citations: 18,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:roLk4NBRz8UC"
     },
     {
@@ -399,7 +399,7 @@ const papersData = [
         doi: "10.1016/j.eswa.2025.128091",
         pdf: "https://doi.org/10.1016/j.eswa.2025.128091",
         code: null,
-        citations: 14,
+        citations: 15,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:5nxA0vEk-isC"
     },
     {
@@ -414,7 +414,7 @@ const papersData = [
         doi: "10.1109/igarss55030.2025.11314057",
         pdf: "https://doi.org/10.1109/IGARSS55030.2025.11314057",
         code: null,
-        citations: 0,
+        citations: 1,
         scholarUrl: "https://scholar.google.com/citations?view_op=view_citation&hl=en&oe=ASCII&user=ALuJTwMAAAAJ&pagesize=100&citation_for_view=ALuJTwMAAAAJ:8k81kl-MbHgC"
     },
     {
